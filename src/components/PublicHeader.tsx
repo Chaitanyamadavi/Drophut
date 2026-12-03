@@ -1,6 +1,6 @@
 export default function PublicHeader() {
   return (
-    <header className="home-topbar" id="home">
+    <header className="home-topbar" role="banner">
       <a className="home-wordmark" href="#home">
         <img className="brand-logo" src="/hut-logo.png" alt="" />Drophut
       </a>
