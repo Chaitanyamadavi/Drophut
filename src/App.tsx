@@ -5,7 +5,6 @@ import Home from "./components/Home";
 import TermsModal from "./components/TermsModal";
 import { readSession } from "./components/pipeSignaling";
 import Footer from "./components/Footer";
-import PublicHeader from "./components/PublicHeader";
 
 type Flow = "send" | "join";
 const CONSENT_KEY = "drophut-terms-accepted";
@@ -64,7 +63,6 @@ function App() {
 
   return (
     <div className="site-shell">
-      {!flow && <PublicHeader />}
       {content}
       <Footer />
       {termsOpen && <TermsModal onAccept={acceptTerms} onClose={cancelTerms} />}

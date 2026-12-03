@@ -1,7 +1,7 @@
 :root { --glass: rgb(255 255 255 / 58%); --glass-border: rgb(255 255 255 / 78%); --glass-edge: rgb(17 17 17 / 8%); --glass-blur: blur(22px) saturate(165%); --glass-shadow: 0 1px 0 rgb(255 255 255 / 90%) inset, 0 26px 50px -26px rgb(52 74 28 / 32%), 0 2px 6px rgb(17 17 17 / 4%); --ease: cubic-bezier(.22,1,.36,1); --how-duration: 7s; }
 /* How it works */
 .how-inner {
-  width: min(100%, 1160px); margin: 0 auto; padding: clamp(56px, 7vw, 96px) 28px;
+  width: min(100%, var(--landing-content-width)); flex: 1 0 auto; margin: 0 auto; padding: clamp(56px, 7vw, 96px) var(--landing-gutter);
   display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(36px, 5vw, 84px);
 }
 .how-copy { min-width: 0; }
@@ -85,9 +85,9 @@
 .mock-done span { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--ink); color: var(--accent); font-size: 11px; }
 .how-card[data-pos="0"] .mock-done { animation: rise .6s var(--ease) 3.1s backwards; }
 
-@media (max-width: 860px) { .how-inner { grid-template-columns: 1fr; } .how-deck { height: 410px; } }
-@media (max-width: 540px) { .how-inner { padding-inline: 20px; } .how-card { padding: 20px; } .how-deck { height: 400px; } }
+@media (max-width: 860px) { .how-inner { grid-template-columns: 1fr; align-content: center; } .how-deck { height: 410px; } }
+@media (max-width: 540px) { .how-card { padding: 20px; } .how-deck { height: 400px; } }
 @media (prefers-reduced-motion: reduce) { .how-card[data-pos="0"] *, .how-tab-bar { animation: none !important; } .how-card, .how-tab, .how-tab small { transition: none !important; } .mock-progress i { transform: none; } }
 
-.how { border-top: 1px solid var(--line); background: rgb(255 255 255 / 24%); }
+.how { display: flex; flex-direction: column; border-top: 1px solid var(--line); background: rgb(255 255 255 / 24%); }
 .how-privacy { width: min(100% - 40px, 900px); margin: 0 auto; padding: 16px 0 38px; color: #51604b; text-align: center; line-height: 1.6; }

@@ -241,7 +241,7 @@ try {
   console.log("Create Pipe queues one request before the socket opens");
 
   const receiver = await tab();
-  await receiver.click("Join a Pipe");
+  await receiver.click("Receive Files");
   await receiver.wait("Boolean(document.querySelector('#pipe-code'))");
   await receiver.evaluate(`(() => {
     const input = document.querySelector("#pipe-code");
