@@ -1,0 +1,99 @@
+:root { --glass: rgb(255 255 255 / 58%); --glass-border: rgb(255 255 255 / 78%); --glass-edge: rgb(17 17 17 / 8%); --glass-blur: blur(22px) saturate(165%); --glass-shadow: 0 1px 0 rgb(255 255 255 / 90%) inset, 0 26px 50px -26px rgb(52 74 28 / 32%), 0 2px 6px rgb(17 17 17 / 4%); --ease: cubic-bezier(.22,1,.36,1); --how-duration: 7s; }
+/* How it works */
+.how-inner {
+  width: min(100%, 1160px); margin: 0 auto; padding: clamp(56px, 7vw, 96px) 28px;
+  display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(36px, 5vw, 84px);
+}
+.how-copy { min-width: 0; }
+.how h2 { margin: 0 0 30px; font-family: "Space Grotesk", sans-serif; font-size: clamp(36px, 4.6vw, 58px); font-weight: 750; letter-spacing: -.065em; line-height: 1.05; }
+.how h2 span { color: #657E43; }
+.how-tabs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.how-tab {
+  width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 14px; align-items: center;
+  padding: 14px 16px; border: 1px solid transparent; border-radius: 18px; background: transparent; color: var(--ink); text-align: left;
+  transition: background .4s var(--ease), border-color .4s var(--ease), box-shadow .4s var(--ease);
+}
+.how-tab:hover { background: rgb(255 255 255 / 34%); }
+.how-tab[aria-current="step"] { border-color: var(--glass-border); background: var(--glass); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur); }
+.how-tab-num {
+  grid-row: span 2; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px;
+  background: rgb(17 17 17 / 7%); color: #5E6D52; font: 700 13px "Space Grotesk", sans-serif; transition: background .4s var(--ease), color .4s var(--ease);
+}
+.how-tab[aria-current="step"] .how-tab-num { background: var(--ink); color: var(--accent); }
+.how-tab strong { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+.how-tab small { display: block; max-height: 0; margin-top: 0; overflow: hidden; color: var(--muted); font-size: 13px; line-height: 1.5; opacity: 0; transition: max-height .5s var(--ease), margin .5s var(--ease), opacity .4s ease; }
+.how-tab[aria-current="step"] small { max-height: 64px; margin-top: 5px; opacity: 1; }
+.how-tab-bar {
+  grid-column: 1 / -1; height: 2px; margin-top: 12px; border-radius: 2px; background: var(--ink); opacity: .85;
+  transform: scaleX(0); transform-origin: left; animation: how-progress var(--how-duration) linear forwards;
+}
+@keyframes how-progress { to { transform: scaleX(1); } }
+.how-inner[data-paused="true"] .how-tab-bar { animation-play-state: paused; }
+
+.how-deck { position: relative; width: 100%; max-width: 520px; height: 440px; margin-inline: auto; }
+.how-card {
+  position: absolute; inset: 0 0 46px; padding: 26px; overflow: hidden; border: 1px solid var(--glass-border); border-radius: 28px;
+  background: var(--glass); box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur); transform-origin: 50% 100%;
+  transition: transform .8s var(--ease), opacity .6s var(--ease), filter .6s var(--ease);
+}
+.how-card[data-pos="0"] { z-index: 3; }
+.how-card[data-pos="1"] { z-index: 2; opacity: .75; transform: translateY(23px) scale(.95); }
+.how-card[data-pos="2"] { z-index: 1; opacity: .45; filter: blur(.6px); transform: translateY(46px) scale(.9); }
+.how-card-body { display: flex; height: 100%; flex-direction: column; gap: 14px; transition: opacity .4s ease; }
+.how-card:not([data-pos="0"]) .how-card-body { opacity: 0; }
+.how-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.how-card-step { color: #526642; font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+.how-card-who { padding: 4px 10px; border-radius: 99px; background: rgb(17 17 17 / 6%); color: #55604F; font-size: 11px; font-weight: 600; }
+.how-card h3 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -.05em; line-height: 1.12; }
+
+.mock { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 12px; min-height: 0; }
+.mock-label { color: #66745B; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.mock-btn {
+  position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 0 18px;
+  border: 1px solid var(--glass-edge); border-radius: 14px; background: rgb(255 255 255 / 62%); font-size: 14px; font-weight: 650;
+}
+.mock-btn span { font-size: 20px; font-weight: 400; }
+.mock-btn-primary { border-color: transparent; background: var(--accent); }
+.mock-tap { position: absolute; right: 22px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--ink); opacity: 0; }
+.how-card[data-pos="0"] .mock-tap { animation: tap 2.4s ease-out .8s infinite; }
+@keyframes tap { 0% { opacity: .5; transform: scale(.6); } 70%, 100% { opacity: 0; transform: scale(3.4); } }
+
+.mock-files { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mock-files li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--glass-edge); border-radius: 12px; background: rgb(255 255 255 / 60%); font-size: 13px; font-weight: 600; }
+.mock-files b { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 8px; background: rgb(183 255 60 / 45%); font-size: 14px; }
+.mock-files em { margin-left: auto; color: var(--muted); font-size: 12px; font-style: normal; font-weight: 500; }
+.how-card[data-pos="0"] .mock-files li { animation: rise .6s var(--ease) backwards; }
+.how-card[data-pos="0"] .mock-files li:nth-child(2) { animation-delay: .15s; }
+
+.mock-code { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: var(--ink); }
+.mock-code .mock-label { color: #A5B39C; }
+.mock-digits, .mock-inputs { display: flex; gap: 7px; }
+.mock-digits span { color: var(--accent); font: 700 clamp(26px, 5vw, 34px) "Space Grotesk", monospace; letter-spacing: 0; }
+.how-card[data-pos="0"] .mock-digits span,
+.how-card[data-pos="0"] .mock-inputs span { animation: pop .55s var(--ease) backwards; animation-delay: calc(var(--i) * 90ms + .45s); }
+.mock-inputs span {
+  flex: 1; display: grid; height: 52px; place-items: center; border: 1px solid var(--glass-edge); border-radius: 12px;
+  background: rgb(255 255 255 / 66%); font: 700 22px "Space Grotesk", monospace;
+}
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.7); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+.mock-progress { height: 6px; overflow: hidden; border-radius: 6px; background: rgb(17 17 17 / 8%); }
+.mock-progress i { display: block; height: 100%; border-radius: 6px; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+.how-card[data-pos="0"] .mock-progress i { animation: how-progress 1.5s var(--ease) 1.5s forwards; }
+.mock-done { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: rgb(183 255 60 / 50%); font-size: 13px; font-weight: 650; }
+.mock-done span { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--ink); color: var(--accent); font-size: 11px; }
+.how-card[data-pos="0"] .mock-done { animation: rise .6s var(--ease) 3.1s backwards; }
+
+@media (max-width: 860px) { .how-inner { grid-template-columns: 1fr; } .how-deck { height: 410px; } }
+@media (max-width: 540px) { .how-inner { padding-inline: 20px; } .how-card { padding: 20px; } .how-deck { height: 400px; } }
+@media (prefers-reduced-motion: reduce) { .how-card[data-pos="0"] *, .how-tab-bar { animation: none !important; } .how-card, .how-tab, .how-tab small { transition: none !important; } .mock-progress i { transform: none; } }
+
+.how-page { background: transparent; }
+.how { flex: 1; display: flex; align-items: center; }
+.how-page .how-inner { width: min(100%, 1160px); }
+.how-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.how-actions .button { padding: 14px 20px; }
+.how-actions .button-secondary { background: rgb(255 255 255 / 66%); }
+.how-privacy { width: min(100% - 40px, 900px); margin: 0 auto; padding: 16px 0 38px; color: #51604b; text-align: center; line-height: 1.6; }
+@media (max-width: 540px) { .how-actions .button { flex: 1; } }

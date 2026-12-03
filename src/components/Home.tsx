@@ -3,9 +3,10 @@ import { useHomepageStats } from "./useHomepageStats";
 type HomeProps = {
   onSend: () => void;
   onJoin: () => void;
+  onHow: () => void;
 };
 
-function Home({ onSend, onJoin }: HomeProps) {
+function Home({ onSend, onJoin, onHow }: HomeProps) {
   const { stats, loading } = useHomepageStats();
   const date = stats && new Intl.DateTimeFormat("en-GB", {
     day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
@@ -14,20 +15,21 @@ function Home({ onSend, onJoin }: HomeProps) {
   return (
     <main className="app-shell home-shell">
       <header className="home-topbar">
-        <div className="home-wordmark"><span className="brand-mark small" aria-hidden="true">D</span>Drophut</div>
-        <a className="home-numbers-nav" href="#drophut-numbers">Our numbers <span aria-hidden="true">↗</span></a>
+        <div className="home-wordmark"><img className="brand-logo" src="/hut-logo.png" alt="" />Drophut</div>
+        <nav className="home-navigation" aria-label="Main navigation"><button className="home-numbers-nav" onClick={onHow}>How it works</button><a className="home-numbers-nav" href="#drophut-numbers">Our numbers</a></nav>
       </header>
 
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-copy">
           <p className="home-kicker"><span aria-hidden="true" /> DEVICE TO DEVICE FILE SHARING</p>
-          <h1 id="home-title">Your files.<br /><span>Right over there.</span></h1>
-          <p className="home-hero-description">Open Drophut on two devices. Make a pipe, enter the code, and send your files directly.</p>
+          <h1 id="home-title">Transfer anything.<br /><span>Anywhere.</span></h1>
+          <p className="home-hero-description">Share files directly between your devices, wherever they are. Your files stay private: no server upload, no file storage on Drophut.</p>
           <div className="home-hero-steps" aria-label="Three steps to share">
-            <span>01 <strong>Pick files</strong></span>
-            <span>02 <strong>Share code</strong></span>
-            <span>03 <strong>Send</strong></span>
+            <span><strong>No sign-up</strong></span>
+            <span><strong>Private transfer</strong></span>
+            <span><strong>Direct to device</strong></span>
           </div>
+          <button className="home-learn-link" onClick={onHow}>See how it works</button>
         </div>
 
         <div className="home-transfer-panel">
@@ -37,7 +39,7 @@ function Home({ onSend, onJoin }: HomeProps) {
           <p>Choose how you want to connect your devices.</p>
           <div className="home-actions">
             <button className="button button-primary button-large" onClick={onSend}>Send Files <span aria-hidden="true">→</span></button>
-            <button className="button button-secondary button-large" onClick={onJoin}>Join a Pipe <span aria-hidden="true">→</span></button>
+            <button className="button button-secondary button-large" onClick={onJoin}>Receive Files <span aria-hidden="true">→</span></button>
           </div>
           <div className="home-panel-bottom">No account needed <span aria-hidden="true">·</span> Just a six-digit code</div>
         </div>
