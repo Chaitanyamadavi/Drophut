@@ -1,4 +1,5 @@
 import { reportCompletedFile } from "./statsClient";
+import FlowSteps from "./FlowSteps";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { assembleFile, deleteSessionBatches, loadCheckpoint, saveCheckpoint, type Checkpoint } from "./pipeCheckpoint";
 import { PipeSignaling, readSession, type Signal, type SignalState } from "./pipeSignaling";
@@ -613,11 +614,12 @@ function JoinPipe({ onHome }: JoinPipeProps) {
   return (
     <main className="app-shell flow-shell">
       <header className="topbar">
-        <button className="brand-button" onClick={leavePipe}><span className="brand-mark small" aria-hidden="true">D</span>Drophut</button>
+        <button className="brand-button" onClick={leavePipe}><img className="brand-logo" src="/hut-logo.png" alt="" />Drophut</button>
         <button className="text-button" onClick={leavePipe}>← Home</button>
       </header>
       <section className="flow-content" aria-labelledby="join-title">
         <p className="eyebrow">RECEIVE FILES</p>
+        <FlowSteps steps={["Enter code", "Connect", "Receive"]} current={receivedFile || status === "connected" ? 2 : status === "connecting" ? 1 : 0} complete={!!receivedFile} />
         {receivedFile ? (
           <div className="pipe-card receiver-card">
             <div className="connected-label"><span className="status-dot" />File received ✓</div>
@@ -646,7 +648,7 @@ function JoinPipe({ onHome }: JoinPipeProps) {
           </div>
         ) : (
           <>
-            <h1 id="join-title">Join a Pipe</h1>
+            <h1 id="join-title">Receive Files</h1>
             <p className="intro-copy">Enter the 6-digit code shared by the sender.</p>
             <div className="join-form">
               <label htmlFor="pipe-code">Pipe code</label>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { fingerprint, type FileMetadata } from "./pipeCheckpoint";
 import { PipeSignaling, readSession, type Signal, type SignalState } from "./pipeSignaling";
+import FlowSteps from "./FlowSteps";
 
 type CreatePipeProps = {
   onHome: () => void;
@@ -918,12 +919,13 @@ function CreatePipe({ onHome }: CreatePipeProps) {
   return (
     <main className="app-shell flow-shell">
       <header className="topbar">
-        <button className="brand-button" onClick={leavePipe}><span className="brand-mark small" aria-hidden="true">D</span>Drophut</button>
+        <button className="brand-button" onClick={leavePipe}><img className="brand-logo" src="/hut-logo.png" alt="" />Drophut</button>
         <button className="text-button" onClick={leavePipe}>← Home</button>
       </header>
 
       <section className="flow-content" aria-labelledby="send-title">
         <p className="eyebrow">SEND FILES</p>
+        <FlowSteps steps={["Select files", "Get code", "Transfer"]} current={status === "connected" || status === "transfer" ? 2 : status === "waiting" || status === "connecting" ? 1 : 0} />
         <h1 id="send-title">{status === "selecting" || status === "creating" ? "Choose files to send" : status === "waiting" ? "Your Pipe" : status === "connected" ? "Ready to send" : status === "transfer" ? "Transfer" : "Connecting to receiver"}</h1>
 
         {(status === "selecting" || status === "creating") && (
