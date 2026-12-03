@@ -1,118 +1,53 @@
-# React + TypeScript + Vite
+DropHut
+DropHut sends files and short text messages directly between browsers. Open it on both devices, share a six-digit code, and start the transfer. Files travel over WebRTC without a server upload or cloud storage, and neither device needs an account.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+Open DropHut
+Send a file
+1. On the sending device, select Send Files, add your files, and click Create Pipe.
+2. On the receiving device, select Receive Files, enter the six-digit code, and join the pipe.
+3. Start the transfer on the sender. Keep both browsers open until the receiver finishes.
+How it works
+```mermaid
+flowchart LR
+  Sender["Sender browser"] <-->|"WebRTC DataChannel"| Receiver["Receiver browser"]
+  Sender <-->|"WebSocket signaling"| Server["Node.js signaling server"]
+  Receiver <-->|"WebSocket signaling"| Server
 ```
+The signaling server pairs browsers using the pipe code and exchanges WebRTC connection details. Once the DataChannel opens, the sender streams files in 16 KiB chunks and pauses when the browser's send buffer fills. The receiver acknowledges saved batches, giving both sides a checkpoint from which to resume.
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The server holds a disconnected participant's place for 90 seconds by default. The receiver saves checkpoints in IndexedDB. If the sender reloads, reselect the original file to resume. A signaling server restart clears active pipes because their state is held in memory.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+DropHut uses STUN to find a direct path. Some networks require a TURN relay, which the current deployment does not provide, so a valid code can still fail to connect.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+The public counters use anonymous browser IDs and completed transfer IDs to deduplicate reports. The file total includes a one-time estimate of 1,000 earlier transfers. Statistics are stored separately from the in-memory pipe sessions, so a stats outage leaves transfers available.
+Run locally
+Use Node.js 22.13+ within the 22.x release line, or Node.js 24 LTS. Run these commands from the repository root.
+git clone https://github.com/Chaitanyamadavi/Drophut.git
+cd Drophut
+npm ci
+npm run dev
+In a second terminal, start the signaling server with a local SQLite database.
+STATS_DB_PATH=./drophut-stats.sqlite node server/server.js
+Open the Vite URL in two tabs and send a small file between them. The frontend connects to ws://localhost:8080 in development. Leave out STATS_DB_PATH if you only need signaling.
+Deploy
+Build the frontend with npm run build and serve dist/ over HTTPS. Run the backend as a Node.js web service with node server/server.js. Deploy compatible frontend and backend versions together so both sides use the same signaling and resume protocol.
+Variable	Where	Purpose
+VITE_SIGNALING_URL	Frontend build	Public WebSocket address, such as wss://your-backend.example.com.
+VITE_STATS_URL	Frontend build	Optional HTTP origin for stats. Defaults to the HTTP equivalent of the signaling address.
+PORT	Backend	Listen port. Defaults to 8080.
+PIPE_RECONNECT_MS	Backend	Reconnect window in milliseconds. Defaults to 90000.
+DATABASE_URL	Backend	Postgres connection URI for persistent statistics. Takes precedence over SQLite.
+SUPABASE_DB_CA	Backend	PEM CA certificate for verified TLS when the database requires a private CA.
+STATS_DB_PATH	Backend	SQLite file path when running without Postgres. Use a persistent disk and a single backend instance.
+STATS_VISITORS_SINCE	Backend	Visitor counter's start date in YYYY-MM-DD format.
 
-```
 
-### Pipe recovery
+For Supabase, apply the [Postgres migration](server/migrations/postgres/001-homepage-stats.sql) in the SQL Editor. Use the Session pooler URI on port 5432 as DATABASE_URL. Percent-encode special characters in the password and omit the URI's sslmode parameter so the backend can apply its TLS configuration. Keep database credentials in the backend environment.
 
-Deploy the frontend and signaling server together. Both use private per-participant tokens for registration and resume. The DataChannel protocol adds a `file-checkpoint` response to `file-start`. Chunk and completion acknowledgments still travel over the DataChannel. The signaling server handles session membership and WebRTC setup, and file bytes travel directly between devices.
+To verify local stats, run curl -fsS http://localhost:8080/api/stats. A fresh database returns a file total of 1,000 and a visitor total of zero before any browser visits. For a deployed backend, use its HTTPS origin.
+Tests
+npm run build
+npm test
+npm test covers signaling recovery, SQLite counters, and Postgres outage handling. To also run the live Postgres integration test, set TEST_POSTGRES_URL to a fresh, disposable database named drophut_test or drophut_test_<suffix>. The test writes sample records to that database.
 
-The signaling server keeps each disconnected participant’s place for 90 seconds by default. Set `PIPE_RECONNECT_MS` on the server to change this window. A signaling process restart clears the in-memory pipes. The receiver saves acknowledged batches in IndexedDB. After a reload, the sender can verify and reselect the interrupted file. Other queued file selections live in the sender tab.
-
-Opening Send Files starts the WebSocket handshake while the user picks files, overlapping file selection with a Render Free cold start. An always-on signaling instance removes the idle cold start. Mobile browsers may suspend tabs. Recovery runs when the tab can execute again.
-
-Run `npm test` for signaling regression tests. With desktop Chrome installed, run `node tests/browser-recovery.mjs` for local WebRTC disconnect, reload, and byte comparison tests. Set `CHROME_BIN` if Chrome is installed under a different executable name.
-
-### Homepage statistics
-
-The signaling process also serves the public homepage totals over HTTP. Use Supabase Postgres on Render Free. Local SQLite development requires Node.js 22.13+.
-
-- `STATS_DB_PATH` is the SQLite file path. Its parent directory must exist and be writable. Use a persistent disk and a single backend instance for this SQLite deployment. An ephemeral filesystem, including Render Free's default filesystem, loses the database on replacement.
-- `STATS_VISITORS_SINCE` is the display date in `YYYY-MM-DD` format. It defaults to `2026-11-24`. Set it to the actual measurement start date before enabling the database.
-
-For local development, run `STATS_DB_PATH=./drophut-stats.sqlite node server/server.js` alongside `npm run dev`. The first stats request applies [the migration](server/migrations/001-homepage-stats.sql), including the one-time 1,000-file estimate. Keep the same database file between releases. With the database disabled or unavailable, the homepage omits totals and signaling remains available.
-
-The frontend uses the HTTP equivalent of `VITE_SIGNALING_URL` for stats by default. Set `VITE_STATS_URL` to the backend origin if it is hosted separately. The API returns both counts and the visitor start date. It stores anonymous browser IDs and successful transfer IDs for deduplication. Counts use client reports, so they are estimates of usage rather than audited totals. Transfer reports retry briefly while the receiver tab is running. `npm test` checks the stats and signaling from the terminal.
-
-#### Supabase Postgres on Render
-
-1. In the Supabase **SQL Editor**, paste and run the entire [Postgres migration](server/migrations/postgres/001-homepage-stats.sql). It creates a private `drophut_stats` schema with deduplication constraints and seeds the 1,000 baseline once. The migration can be rerun safely. It starts fresh unless you separately import existing event IDs.
-2. In the Supabase project dashboard, open **Connect → Session pooler** and copy the URI on port **5432**. Use the host and username shown for your project. Replace the password placeholder with your database password, percent-encoding any characters that have special meaning in a URI. Use TLS with certificate verification. For example:
-
-   ```text
-   postgresql://postgres.<PROJECT_REF>:<URL_ENCODED_DATABASE_PASSWORD>@<SESSION_POOLER_HOST>:5432/postgres
-   ```
-
-   The Node backend connects over the Postgres protocol through the Session pooler. The Data API can stay disabled. [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres)
-3. In Render, open the **Drophut signaling web service → Environment**. Set `DATABASE_URL` to that URI without an `sslmode` parameter. Set `SUPABASE_DB_CA` to the full PEM certificate from Supabase, including the BEGIN and END lines and real line breaks. The backend uses this CA and verifies the server certificate. Optionally set `STATS_VISITORS_SINCE`, and deploy the backend build containing the Postgres driver. Keep the URI in the backend environment. [Render environment variable guide](https://render.com/docs/configure-environment-variables)
-
-With `DATABASE_URL` set, the backend uses a lazy Postgres pool of up to three connections. A connection or query failure returns HTTP 503 for stats and leaves WebSocket signaling available. SQLite is available when `STATS_DB_PATH` is set and `DATABASE_URL` is absent.
-
-After deployment, run this read-only check. Expect HTTP 200 and JSON containing `filesTransferred`, `uniqueVisitors`, and `visitorsSince`. A newly migrated database with no activity returns 1000 files and 0 visitors.
-
-```sh
-curl --fail-with-body --show-error --include https://drophut.onrender.com/api/stats
-```
-
-Run `npm test` for the SQLite and Postgres-outage checks. To also exercise live Postgres, set `TEST_POSTGRES_URL` to a fresh, disposable database named `drophut_test` or `drophut_test_<suffix>`. The test writes sample IDs and leaves them in that disposable database. Enable TLS on the disposable server and set `SUPABASE_DB_CA` to its CA certificate in PEM format if it uses a private CA.
+To test disconnect and reload recovery end to end with Chrome installed, run node tests/browser-recovery.mjs. Set CHROME_BIN if the Chrome executable has a different name.
