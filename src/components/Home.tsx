@@ -1,3 +1,6 @@
+import HowItWorks from "./HowItWorks";
+import Numbers from "./Numbers";
+
 type HomeProps = {
   onSend: () => void;
   onJoin: () => void;
@@ -31,7 +34,8 @@ function Home({ onSend, onJoin }: HomeProps) {
         </div>
       </section>
 
-      <p className="home-footnote">Peer-to-peer transfers, connected through signaling.</p>
+      <HowItWorks />
+      <Numbers />
     </main>
   );
 }

@@ -1,29 +1,17 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import CreatePipe from "./components/CreatePipe";
 import JoinPipe from "./components/JoinPipe";
 import Home from "./components/Home";
 import TermsModal from "./components/TermsModal";
 import { readSession } from "./components/pipeSignaling";
 import Footer from "./components/Footer";
-import HowItWorks from "./components/HowItWorks";
-import Numbers from "./components/Numbers";
-import PublicHeader, { type PublicPage } from "./components/PublicHeader";
-import { registerVisitor } from "./components/statsClient";
+import PublicHeader from "./components/PublicHeader";
 
 type Flow = "send" | "join";
 const CONSENT_KEY = "drophut-terms-accepted";
 
-function getPublicPage(): PublicPage {
-  const path = window.location.pathname.replace(/\/(?:index\.html)?$/, "");
-  if (path === "/how-it-works") return "how";
-  if (path === "/numbers") return "numbers";
-  return "home";
-}
-
 function App() {
-  const page = getPublicPage();
   const [flow, setFlow] = useState<Flow | null>(() => {
-    if (page !== "home") return null;
     if (readSession("sender")) return "send";
     if (readSession("receiver")) return "join";
     return null;
@@ -31,14 +19,15 @@ function App() {
   const [pendingFlow, setPendingFlow] = useState<Flow | null>(null);
   const [termsOpen, setTermsOpen] = useState(false);
 
-  useEffect(() => {
-    void registerVisitor();
-  }, []);
+  function startFlow(nextFlow: Flow) {
+    setFlow(nextFlow);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 
   function enterFlow(nextFlow: Flow) {
     try {
       if (sessionStorage.getItem(CONSENT_KEY) === "accepted") {
-        setFlow(nextFlow);
+        startFlow(nextFlow);
         return;
       }
     } catch {
@@ -54,7 +43,7 @@ function App() {
     } catch {
       // Consent still applies for this navigation if storage is unavailable.
     }
-    if (pendingFlow) setFlow(pendingFlow);
+    if (pendingFlow) startFlow(pendingFlow);
     setPendingFlow(null);
     setTermsOpen(false);
   }
@@ -69,17 +58,13 @@ function App() {
     content = <CreatePipe onHome={() => setFlow(null)} />;
   } else if (flow === "join") {
     content = <JoinPipe onHome={() => setFlow(null)} />;
-  } else if (page === "how") {
-    content = <HowItWorks />;
-  } else if (page === "numbers") {
-    content = <Numbers />;
   } else {
     content = <Home onSend={() => enterFlow("send")} onJoin={() => enterFlow("join")} />;
   }
 
   return (
     <div className="site-shell">
-      {!flow && <PublicHeader page={page} />}
+      {!flow && <PublicHeader />}
       {content}
       <Footer />
       {termsOpen && <TermsModal onAccept={acceptTerms} onClose={cancelTerms} />}

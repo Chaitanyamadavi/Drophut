@@ -49,59 +49,57 @@ function HowItWorks() {
   const advance = () => setActive((current) => (current + 1) % STEPS.length);
 
   return (
-    <main className="app-shell how-page">
-      <section className="how" id="how-it-works" aria-labelledby="how-title">
-        <div
-          className="how-inner"
-          data-paused={paused}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocus={() => setPaused(true)}
-          onBlur={() => setPaused(false)}
-        >
-          <div className="how-copy">
-            <p className="home-kicker"><span aria-hidden="true" /> HOW IT WORKS</p>
-            <h1 id="how-title">Three steps.<br /><span>No sign-up.</span></h1>
-            <ol className="how-tabs">
-              {STEPS.map((step, i) => (
-                <li key={step.id}>
-                  <button
-                    type="button"
-                    className="how-tab"
-                    aria-current={i === active ? "step" : undefined}
-                    onClick={() => setActive(i)}
-                  >
-                    <span className="how-tab-num" aria-hidden="true">{i + 1}</span>
-                    <strong>{step.title}</strong>
-                    <small>{step.text}</small>
-                    {i === active && <i className="how-tab-bar" key={active} onAnimationEnd={advance} aria-hidden="true" />}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="how-deck">
-            {STEPS.map((step, i) => {
-              const position = (i - active + STEPS.length) % STEPS.length;
-              return (
-                <article className="how-card" key={step.id} data-pos={position} aria-hidden={position !== 0}>
-                  <div className="how-card-body">
-                    <header className="how-card-head">
-                      <span className="how-card-step">STEP 0{i + 1}</span>
-                      <span className="how-card-who">{step.who}</span>
-                    </header>
-                    <h2>{step.title}</h2>
-                    <StepVisual id={step.id} />
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+    <section className="how" id="how-it-works" aria-labelledby="how-title">
+      <div
+        className="how-inner"
+        data-paused={paused}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+      >
+        <div className="how-copy">
+          <p className="home-kicker"><span aria-hidden="true" /> HOW IT WORKS</p>
+          <h2 id="how-title">Three steps.<br /><span>No sign-up.</span></h2>
+          <ol className="how-tabs">
+            {STEPS.map((step, i) => (
+              <li key={step.id}>
+                <button
+                  type="button"
+                  className="how-tab"
+                  aria-current={i === active ? "step" : undefined}
+                  onClick={() => setActive(i)}
+                >
+                  <span className="how-tab-num" aria-hidden="true">{i + 1}</span>
+                  <strong>{step.title}</strong>
+                  <small>{step.text}</small>
+                  {i === active && <i className="how-tab-bar" key={active} onAnimationEnd={advance} aria-hidden="true" />}
+                </button>
+              </li>
+            ))}
+          </ol>
         </div>
-      </section>
+
+        <div className="how-deck">
+          {STEPS.map((step, i) => {
+            const position = (i - active + STEPS.length) % STEPS.length;
+            return (
+              <article className="how-card" key={step.id} data-pos={position} aria-hidden={position !== 0}>
+                <div className="how-card-body">
+                  <header className="how-card-head">
+                    <span className="how-card-step">STEP 0{i + 1}</span>
+                    <span className="how-card-who">{step.who}</span>
+                  </header>
+                  <h3>{step.title}</h3>
+                  <StepVisual id={step.id} />
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
       <p className="how-privacy">Private by design. File contents travel directly between your devices. Drophut uses a signaling server to connect them; it does not store your files.</p>
-    </main>
+    </section>
   );
 }
 

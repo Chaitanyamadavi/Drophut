@@ -5,8 +5,8 @@
   display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(36px, 5vw, 84px);
 }
 .how-copy { min-width: 0; }
-.how h1 { margin: 0 0 30px; font-family: "Space Grotesk", sans-serif; font-size: clamp(36px, 4.6vw, 58px); font-weight: 750; letter-spacing: -.065em; line-height: 1.05; }
-.how h1 span { color: #657E43; }
+.how-copy h2 { margin: 0 0 30px; font-family: "Space Grotesk", sans-serif; font-size: clamp(36px, 4.6vw, 58px); font-weight: 750; letter-spacing: -.065em; line-height: 1.05; }
+.how-copy h2 span { color: #657E43; }
 .how-tabs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .how-tab {
   width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 14px; align-items: center;
@@ -44,7 +44,7 @@
 .how-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .how-card-step { color: #526642; font-size: 11px; font-weight: 800; letter-spacing: .15em; }
 .how-card-who { padding: 4px 10px; border-radius: 99px; background: rgb(17 17 17 / 6%); color: #55604F; font-size: 11px; font-weight: 600; }
-.how-card h2 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -.05em; line-height: 1.12; }
+.how-card h3 { margin: 0; font-family: "Space Grotesk", sans-serif; font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -.05em; line-height: 1.12; }
 
 .mock { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 12px; min-height: 0; }
 .mock-label { color: #66745B; font-size: 10px; font-weight: 800; letter-spacing: .16em; }
@@ -89,7 +89,5 @@
 @media (max-width: 540px) { .how-inner { padding-inline: 20px; } .how-card { padding: 20px; } .how-deck { height: 400px; } }
 @media (prefers-reduced-motion: reduce) { .how-card[data-pos="0"] *, .how-tab-bar { animation: none !important; } .how-card, .how-tab, .how-tab small { transition: none !important; } .mock-progress i { transform: none; } }
 
-.how-page { display: flex; flex-direction: column; }
-.how { flex: 1; display: flex; align-items: center; }
-.how-page .how-inner { width: min(100%, 1160px); }
+.how { border-top: 1px solid var(--line); background: rgb(255 255 255 / 24%); }
 .how-privacy { width: min(100% - 40px, 900px); margin: 0 auto; padding: 16px 0 38px; color: #51604b; text-align: center; line-height: 1.6; }

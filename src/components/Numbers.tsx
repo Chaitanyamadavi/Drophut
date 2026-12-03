@@ -7,9 +7,9 @@ export default function Numbers() {
   }).format(new Date(stats.visitorsSince));
 
   return (
-    <main className="app-shell home-numbers" aria-labelledby="numbers-title">
+    <section className="home-numbers" id="drophut-numbers" aria-labelledby="numbers-title">
       <div className="home-numbers-inner">
-        <h1 id="numbers-title">DropHut in <em>numbers.</em></h1>
+        <h2 id="numbers-title">DropHut in <em>numbers.</em></h2>
         {stats ? (
           <dl className="home-numbers-grid">
             <div className="home-number">
@@ -27,6 +27,6 @@ export default function Numbers() {
           <p className="home-numbers-status" role="status">{loading ? "Loading the latest numbers…" : "Numbers are unavailable right now. File transfers still work."}</p>
         )}
       </div>
-    </main>
+    </section>
   );
 }
