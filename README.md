@@ -1,7 +1,8 @@
-DropHut
+**DropHut**
+
 DropHut sends files and short text messages directly between browsers. Open it on both devices, share a six-digit code, and start the transfer. Files travel over WebRTC without a server upload or cloud storage, and neither device needs an account.
 
-Open DropHut
+Open DropHut - Drophut0.onrender.com
 Send a file
 1. On the sending device, select Send Files, add your files, and click Create Pipe.
 2. On the receiving device, select Receive Files, enter the six-digit code, and join the pipe.
